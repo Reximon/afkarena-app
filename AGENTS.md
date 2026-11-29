@@ -37,11 +37,11 @@ Before finishing any task run `npm run typecheck`, `npm run lint` and `npm run t
 
 ## Layout
 
-- `src/pages/` — route screens (Dashboard, Roster, Tier list, Teams, Pets, Elder Tree, Equipment, Settings).
+- `src/pages/` — route screens (Dashboard, Roster, Tier list, Teams, Hunts, Pets, Elder Tree, Equipment, Settings).
 - `src/components/` — `ui/` primitives, `roster/`, `dashboard/`, `teams/`, `pets/`, `equipment/`, `heroes/`.
 - `src/components/roster/hero-detail/` — presentation pieces of the hero detail screen (portrait stage, gear pickers, investment panel). `FactionScene.tsx` paints the per-faction preview backdrop using the official paintings in `src/assets/factions/`; see `DESIGN.md`.
 - `src/assets/factions/` — official faction paintings (one WebP per faction) used by the hero preview scenes; `icons/` holds the official 30px faction emblems used by `FactionIcon` (roster faction filter). `src/assets/classes/` and `src/assets/roles/` hold the official 64px class and role emblems used by `ClassIcon` / `RoleIcon`. `src/assets/backgrounds/` holds the per-route page backdrops (dashboard courtyard, world overview, elder tree statue, teams hall, pets forest); `AppShell` maps them by route and falls back to the world overview. `src/assets/elder-tree/` holds the stained-glass backdrop and the blessing icons (`blessings/`, one WebP per blessing) used by the Elder Tree page. Every page header stays background-free; the nav rail is a solid bar welded to the viewport top (flat top with concave shoulders, 24px half-pill bottom, drop shadow under the whole silhouette, underline active state) so it reads as browser chrome and the scene shows around it.
-- `src/features/` — domain logic: `heroes`, `gear`, `artifacts`, `collections`, `pets`, `teams`, `persistence`.
+- `src/features/` — domain logic: `heroes`, `gear`, `artifacts`, `collections`, `pets`, `teams`, `hunts`, `persistence`.
 - `src/sync/` — optional PocketBase sync (config, SDK client, engine, persisted sync metadata, remote payload validation). UI lives in `src/components/sync/`.
 - `src/store/useAppStore.ts` — Zustand store.
 - `src/types/index.ts` — all shared types and enums.
@@ -51,9 +51,11 @@ Before finishing any task run `npm run typecheck`, `npm run lint` and `npm run t
 ## State and persistence
 
 - LocalStorage key `afk-astral-codex:data` (language preference uses `afk-astral-codex:lang`).
-- Persisted state is version 1; `partialize` keeps `{ schemaVersion, profile, heroes, pets, teams }`.
+- Persisted state is version 1; `partialize` keeps `{ schemaVersion, profile, heroes, pets, teams, hunts }`.
 - Internally heroes are always keyed by `heroId`; never key store data by display name.
 - Pets are keyed by `petId` in `pets`; presence in the record means the pet is owned. Beast level is derived (sum of the three attribute buffs); teams may reference one pet via `petId`.
+- Hunt runs live in the `hunts` array (`id`, `mode` guildHunt/cursedRealm, `boss`, optional `teamId`, `damage`, `date` YYYY-MM-DD, `createdAt`). The page sorts them newest first; deleting a team clears `teamId` in its runs, and runs without it stay as history.
+- Owned hero skins are optional (`HeroProgress.skins`, catalog skin ids); the hero detail shows the panel only for heroes that have skins.
 - Teams keep their manual order in the `teams` array. `Team.pinned` (optional) keeps a team at the top of the list: `sortTeamsByPin` displays pinned teams first, and dragging a team in the dashboard persists the resulting array order via `reorderTeams`. The pin flag is part of the export.
 - `Profile.petResonanceLevel` (optional, 0–54) is the player-set beast resonance target. It is informational only: pets below it show a `+N` deficit badge, and buffs are never raised automatically. The deficit is measured against `min(resonance, tier max level)`.
 - Heroes flagged `inCrystal` derive their level from `Profile.crystalLevel` (`getHeroLevel` in `src/features/heroes/heroLevel.ts`), so updating the Resonating Crystal level in Settings updates them all. The per-hero `level` is kept as a fallback (used when not in crystal or while the profile level is 0) and the hero detail locks the level control while the hero is in crystal.
@@ -75,6 +77,7 @@ Exports are human-readable by design:
 - Team slots are exported as `hero` (display name).
 - `pets` is an object keyed by pet name; entries have no `petId`.
 - A team's assigned pet is exported as `pet` (pet name).
+- `hunts` travels as-is in both formats; runs reference teams by `teamId` (team ids already travel in exports).
 - No hero or pet IDs appear anywhere in the exported JSON.
 
 Import accepts both formats:
@@ -82,6 +85,7 @@ Import accepts both formats:
 - Legacy backups keyed by hero ID (`legacyExportDataSchema`) are tried first and imported as-is.
 - Readable exports (`exportDataSchema`) resolve display names to IDs via `heroCatalogByName` / `petByName`; unknown names throw.
 - Readable exports from before pets existed omit `pets` and team `pet`; both are optional on import and default to an empty pets record.
+- Exports from before hunts existed omit `hunts`; it defaults to an empty array.
 - `backup/` contains real legacy backups; compatibility with them must be preserved.
 
 When adding new references (e.g. a new hero link field), follow this dual-format pattern and extend `src/features/persistence/importExport.test.ts` with a legacy case.
