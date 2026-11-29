@@ -1,8 +1,15 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import '@/i18n'
+import { createEmptyAppData } from '@/features/persistence/defaults'
+import { useAppStore } from '@/store/useAppStore'
 import { ElderTreePage } from './ElderTreePage'
+
+beforeEach(() => {
+  localStorage.clear()
+  useAppStore.setState(createEmptyAppData())
+})
 
 function cardLevel(name: string) {
   return within(screen.getByRole('button', { name: new RegExp(name) })).getByText(
@@ -78,5 +85,25 @@ describe('ElderTreePage', () => {
 
     expect(screen.getByRole('heading', { name: "Dura's Fortitude" })).toBeInTheDocument()
     expect(screen.getByText(/unleash a small shockwave/)).toBeInTheDocument()
+  })
+
+  it('keeps the tree progress in the store and survives a remount', async () => {
+    const user = userEvent.setup()
+    const { unmount } = render(<ElderTreePage />)
+
+    fireEvent.change(screen.getByLabelText('Trunk level'), { target: { value: '80' } })
+    await user.click(screen.getByRole('tab', { name: "Ranger · Dura's Celerity" }))
+    await user.click(screen.getByRole('button', { name: 'Set level 60' }))
+
+    expect(useAppStore.getState().profile.elderTree).toEqual({
+      trunkLevel: 80,
+      branches: { Warrior: 5, Tank: 5, Ranger: 60, Mage: 5, Support: 5 },
+    })
+
+    unmount()
+    render(<ElderTreePage />)
+
+    expect(cardLevel("Ranger · Dura's Celerity")).toHaveTextContent(/Lv 60\s*\/\s*180/)
+    expect(screen.getByText('Lv 80')).toBeInTheDocument()
   })
 })

@@ -115,6 +115,24 @@ describe('useAppStore', () => {
     expect(hero.priority).toBe(false)
   })
 
+  it('stores and clamps elder tree levels', () => {
+    useAppStore.getState().setElderTreeTrunk(80)
+    useAppStore.getState().setElderTreeBranch('Ranger', 60)
+
+    expect(useAppStore.getState().profile.elderTree).toMatchObject({
+      trunkLevel: 80,
+      branches: { Ranger: 60 },
+    })
+
+    useAppStore.getState().setElderTreeTrunk(9000)
+    useAppStore.getState().setElderTreeBranch('Ranger', 9000)
+    useAppStore.getState().setElderTreeBranch('Mage', -20)
+
+    expect(useAppStore.getState().profile.elderTree?.trunkLevel).toBe(340)
+    expect(useAppStore.getState().profile.elderTree?.branches.Ranger).toBe(180)
+    expect(useAppStore.getState().profile.elderTree?.branches.Mage).toBe(0)
+  })
+
   it('adds, updates and clamps a pet', () => {
     useAppStore.getState().addPet('6030')
     expect(useAppStore.getState().pets['6030']).toMatchObject({

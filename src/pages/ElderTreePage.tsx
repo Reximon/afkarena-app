@@ -6,18 +6,14 @@ import { ClassIcon } from '@/components/heroes/ClassIcon'
 import { Badge } from '@/components/ui/Badge'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { elderTreeVirtues, getVirtue, getVirtueMaxLevel } from '@/features/elderTree/elderTree'
+import { createDefaultElderTreeProgress } from '@/features/persistence/defaults'
 import { cn } from '@/lib/cn'
+import { useAppStore } from '@/store/useAppStore'
 import type { HeroClass } from '@/types'
 
 type Selection = HeroClass | 'all'
 
-const initialLevels: Record<HeroClass, number> = {
-  Warrior: 5,
-  Tank: 5,
-  Ranger: 5,
-  Mage: 5,
-  Support: 5,
-}
+const defaultElderTree = createDefaultElderTreeProgress()
 
 const tabBase = 'flex h-10 shrink-0 items-center gap-2 rounded-full border px-3 transition-all'
 const tabActive =
@@ -27,10 +23,13 @@ const tabIdle =
 
 export function ElderTreePage() {
   const { t } = useTranslation()
+  const elderTree = useAppStore((state) => state.profile.elderTree)
+  const setTrunkLevel = useAppStore((state) => state.setElderTreeTrunk)
+  const setBranchLevel = useAppStore((state) => state.setElderTreeBranch)
   const [selection, setSelection] = useState<Selection>('all')
-  const [levels, setLevels] = useState(initialLevels)
-  const [trunkLevel, setTrunkLevel] = useState(15)
 
+  const levels = elderTree?.branches ?? defaultElderTree.branches
+  const trunkLevel = elderTree?.trunkLevel ?? defaultElderTree.trunkLevel
   const virtue = selection === 'all' ? null : getVirtue(selection)
 
   return (
@@ -85,9 +84,7 @@ export function ElderTreePage() {
         <VirtueBranch
           virtue={virtue}
           level={Math.min(levels[virtue.class], getVirtueMaxLevel(virtue))}
-          onLevelChange={(level) =>
-            setLevels((previous) => ({ ...previous, [virtue.class]: level }))
-          }
+          onLevelChange={(level) => setBranchLevel(virtue.class, level)}
         />
       ) : (
         <VirtueOverview

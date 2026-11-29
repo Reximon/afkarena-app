@@ -82,11 +82,25 @@ export const petProgressSchema = z.object({
   updatedAt: z.string().min(1),
 })
 
+const elderTreeBranchSchema = z.number().int().min(0).max(200)
+
+export const elderTreeProgressSchema = z.object({
+  trunkLevel: z.number().int().min(1).max(340),
+  branches: z.object({
+    Warrior: elderTreeBranchSchema,
+    Tank: elderTreeBranchSchema,
+    Ranger: elderTreeBranchSchema,
+    Mage: elderTreeBranchSchema,
+    Support: elderTreeBranchSchema,
+  }),
+})
+
 export const profileSchema = z.object({
   playerName: z.string().optional(),
   server: z.string().optional(),
   crystalLevel: z.number().int().min(0).max(1000),
   petResonanceLevel: z.number().int().min(0).max(54).optional(),
+  elderTree: elderTreeProgressSchema.optional(),
 })
 
 export const teamSlotSchema = z.object({

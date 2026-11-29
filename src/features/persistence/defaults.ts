@@ -1,4 +1,11 @@
-import type { AppData, HeroProgress, PetProgress, Team, TeamSlot } from '@/types'
+import type {
+  AppData,
+  ElderTreeProgress,
+  HeroProgress,
+  PetProgress,
+  Team,
+  TeamSlot,
+} from '@/types'
 import { createId } from '@/lib/id'
 
 export function createTeamSlots(): TeamSlot[] {
@@ -61,12 +68,26 @@ export function createDefaultPetProgress(
   }
 }
 
+export function createDefaultElderTreeProgress(): ElderTreeProgress {
+  return {
+    trunkLevel: 15,
+    branches: {
+      Warrior: 5,
+      Tank: 5,
+      Ranger: 5,
+      Mage: 5,
+      Support: 5,
+    },
+  }
+}
+
 export function createEmptyAppData(): AppData {
   return {
     schemaVersion: 1,
     profile: {
       crystalLevel: 0,
       petResonanceLevel: 0,
+      elderTree: createDefaultElderTreeProgress(),
     },
     heroes: {},
     pets: {},

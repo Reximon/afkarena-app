@@ -18,6 +18,10 @@ function createSampleData(): AppData {
       server: 'S1',
       crystalLevel: 240,
       petResonanceLevel: 7,
+      elderTree: {
+        trunkLevel: 120,
+        branches: { Warrior: 40, Tank: 35, Ranger: 60, Mage: 20, Support: 55 },
+      },
     },
     heroes: {
       '9': createDefaultHeroProgress('9', {
@@ -224,6 +228,16 @@ describe('import/export', () => {
 
     expect(parsed.heroes['9'].priority).toBeUndefined()
     expect(parsed.heroes['98'].priority).toBeUndefined()
+  })
+
+  it('accepts legacy backups without elder tree progress', () => {
+    const raw = JSON.parse(serializeExport(createSampleData()))
+    delete raw.profile.elderTree
+
+    const parsed = parseImport(JSON.stringify(raw))
+
+    expect(parsed.profile.elderTree).toBeUndefined()
+    expect(parsed.profile.crystalLevel).toBe(240)
   })
 
   it('rejects backups from another game', () => {

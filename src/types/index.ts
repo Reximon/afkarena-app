@@ -201,11 +201,17 @@ export interface HeroProgress {
   updatedAt: string
 }
 
+export interface ElderTreeProgress {
+  trunkLevel: number
+  branches: Record<HeroClass, number>
+}
+
 export interface Profile {
   playerName?: string
   server?: string
   crystalLevel: number
   petResonanceLevel?: number
+  elderTree?: ElderTreeProgress
 }
 
 export interface TeamSlot {

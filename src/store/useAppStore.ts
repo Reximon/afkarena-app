@@ -1,11 +1,21 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { AppData, CollectionProgress, HeroProgress, PetProgress, Profile, Team } from '@/types'
+import type {
+  AppData,
+  CollectionProgress,
+  HeroClass,
+  HeroProgress,
+  PetProgress,
+  Profile,
+  Team,
+} from '@/types'
 import {
+  createDefaultElderTreeProgress,
   createDefaultPetProgress,
   createEmptyAppData,
   createEmptyTeam,
 } from '@/features/persistence/defaults'
+import { getVirtue, getVirtueMaxLevel, TRUNK_MAX_LEVEL } from '@/features/elderTree/elderTree'
 import {
   normalizeLinkedAscensions,
   propagateAscension,
@@ -30,6 +40,8 @@ interface AppState extends AppData {
   removePet: (petId: string) => void
   setPetResonance: (level: number) => void
   setProfile: (patch: Partial<Profile>) => void
+  setElderTreeTrunk: (level: number) => void
+  setElderTreeBranch: (heroClass: HeroClass, level: number) => void
   createTeam: (overrides?: Partial<Team>) => string
   updateTeam: (teamId: string, patch: Partial<Team>) => void
   duplicateTeam: (teamId: string) => string | null
@@ -244,6 +256,42 @@ export const useAppStore = create<AppState>()(
         }))
       },
 
+      setElderTreeTrunk: (level) => {
+        const next = Math.min(
+          TRUNK_MAX_LEVEL,
+          Math.max(1, Math.round(Number.isFinite(level) ? level : 1)),
+        )
+
+        set((state) => ({
+          profile: {
+            ...state.profile,
+            elderTree: {
+              ...(state.profile.elderTree ?? createDefaultElderTreeProgress()),
+              trunkLevel: next,
+            },
+          },
+        }))
+      },
+
+      setElderTreeBranch: (heroClass, level) => {
+        const maxLevel = getVirtueMaxLevel(getVirtue(heroClass))
+        const next = Math.min(maxLevel, Math.max(0, Math.round(level)))
+
+        set((state) => {
+          const current = state.profile.elderTree ?? createDefaultElderTreeProgress()
+
+          return {
+            profile: {
+              ...state.profile,
+              elderTree: {
+                ...current,
+                branches: { ...current.branches, [heroClass]: next },
+              },
+            },
+          }
+        })
+      },
+
       createTeam: (overrides) => {
         const team = createEmptyTeam(overrides)
         set((state) => ({ teams: [...state.teams, team] }))
@@ -320,6 +368,11 @@ export const useAppStore = create<AppState>()(
         return {
           ...current,
           ...data,
+          profile: {
+            ...current.profile,
+            ...(data.profile ?? {}),
+            elderTree: data.profile?.elderTree ?? current.profile.elderTree,
+          },
           heroes: data.heroes ? normalizeLinkedAscensions(data.heroes) : current.heroes,
         }
       },
