@@ -29,7 +29,15 @@ Aplicación web bilingüe (inglés/español) para llevar el seguimiento de tu cu
 - Ficha por héroe con ascensión, nivel, pertenencia al Cristal Resonante, Signature Item, Furniture (0/3/9/36), Engraving (0/30/60/80), equipo, artefacto o colección, y notas libres.
 - Búsqueda y filtros por facción, clase, ascensión y rol, además de un filtro para ver solo los héroes que estás priorizando.
 - Panel principal con resumen de héroes, equipos y mascotas, reparto por facción, héroes objetivo y accesos rápidos.
+- Objetivos de inversión por héroe (ascensión, SI, Furniture y Engraving): el dashboard muestra el plan pendiente de los héroes marcados como objetivo.
+- Copias restantes para Ascended y 5★ calculadas según la facción: 8/18 en las facciones principales (más fodder de la misma facción), 14/24 en Celestiales e Hipogeos, 12/27 copias Legendary en los que empiezan en Legendary y Soul Fusion en los Dimensionales.
+- Skins oficiales: marca en la ficha las que posees.
 - Héroes Dimensionales vinculados a otro héroe: copian su ascensión y los cambios posteriores se propagan. Si desvinculas, conservan la última ascensión copiada; mientras dura el vínculo, el selector de ascensión queda bloqueado.
+
+### Tier list y optimización
+
+- Lista de tiers oficial por modo (Overall, Treasure Hunt, Cursed World, Nightmare Corridor, Dragon Forge, Campaña, torres de facción, Twisted Realm, Temporal Rift y Abyssal Expedition), con la nota de optimización de cada héroe tuyo a partir de su ascensión, SI, Furniture, Engraving y equipo.
+- Cobertura del meta por modo: cuántos héroes de los tiers SS, S+ y S tienes y cuáles te faltan.
 
 ### Equipamiento e inversión
 
@@ -44,6 +52,12 @@ Aplicación web bilingüe (inglés/español) para llevar el seguimiento de tu cu
 - Bonus de facción calculado automáticamente a partir de las facciones reales del equipo: 3 héroes → +10% ATK/HP; 3+2 → +15%/+15%; 4 → +15%/+20%; 5 → +25%/+25%. Los Celestiales actúan como comodín para las facciones normales, los Hipogeos suman su propia escala, cada Draconis aporta +2% de ATK/HP y los Dimensionales no cuentan.
 - Puedes asignar una mascota a cada equipo.
 
+### Cazas (Guild Hunt y Cursed Realm)
+
+- Registro de partidas con modo, jefe, equipo (opcional), daño y fecha.
+- Resumen del mejor daño por modo y del último registro; las partidas se ordenan de la más reciente a la más antigua.
+- Al borrar un equipo, sus partidas se conservan como historial sin equipo.
+
 ### Mascotas (Beasts)
 
 - **30 mascotas** con sus tres buffs de atributo (fuerza, inteligencia y agilidad). El nivel de bestia es la suma de los tres, no se introduce a mano.
@@ -51,11 +65,16 @@ Aplicación web bilingüe (inglés/español) para llevar el seguimiento de tu cu
 - Nivel de resonancia objetivo (0–54) definido por ti. Es solo informativo: las mascotas por debajo muestran un indicador `+N` con lo que les falta, pero los buffs nunca se suben automáticamente.
 - El objetivo se limita al máximo del tier de cada mascota (18 Rare, 36 Elite, 54 Fabled).
 
+### Elder Tree
+
+- Nivel del tronco y de las cinco virtudes (ramas) guardados en el perfil, cada una con su máximo y sus bendiciones oficiales.
+
 ### Datos
 
 - Exportación a JSON legible por personas e importación validada con Zod, ambas desde **Ajustes** y compatibles con copias antiguas.
 - Interfaz en inglés y español, con los términos propios del juego siempre en inglés.
 - Diseño oscuro adaptable con retratos enmarcados e imágenes oficiales de facción.
+- Instalable como PWA: el build de producción incluye manifest, iconos y un service worker con precarga, así que la app carga sin conexión después de la primera visita.
 
 ## Tecnologías
 
@@ -71,6 +90,7 @@ Aplicación web bilingüe (inglés/español) para llevar el seguimiento de tu cu
 | i18n               | i18next + react-i18next                                                       |
 | Componentes        | Radix UI (diálogo, popover, select, tooltip), lucide-react                    |
 | Arrastrar y soltar | dnd-kit                                                                       |
+| PWA                | vite-plugin-pwa (manifest, service worker y precarga)                         |
 | Pruebas            | Vitest + Testing Library sobre jsdom                                          |
 
 La guía visual (tipografía, superficies, navegación) está en [DESIGN.md](DESIGN.md).
@@ -115,11 +135,11 @@ npm run preview
 
 ```
 src/
-  pages/                          Pantallas de ruta: Dashboard, Roster, Teams, Pets, Equipment, Settings
+  pages/                          Pantallas de ruta: Dashboard, Roster, Tier list, Teams, Hunts, Pets, Elder Tree, Equipment, Settings
   components/                     Componentes por dominio: dashboard/, roster/, teams/, pets/, equipment/, heroes/, layout/
   components/ui/                  Primitivas reutilizables (Button, Badge, Dialog, Input, Select, Field, EmptyState, PageHeader…)
   components/roster/hero-detail/  Piezas de la ficha de héroe (escena de facción, selectores, panel de inversión)
-  features/                       Lógica de dominio: heroes, gear, artifacts, collections, pets, teams, persistence
+  features/                       Lógica de dominio: heroes, gear, artifacts, collections, pets, teams, hunts, persistence
   sync/                           Sincronización opcional con PocketBase (cliente, motor, estado y validación)
   components/sync/                Panel de cuenta, login, diálogo de conflicto e indicador de estado
   store/                          Store de Zustand (useAppStore)
@@ -154,7 +174,7 @@ Los dos ficheros de `src/data/` son generados: no los edites a mano, vuelve a la
 - Datos de la aplicación: clave `afk-astral-codex:data` de `localStorage`.
 - Idioma elegido: clave `afk-astral-codex:lang`.
 - Metadatos de sincronización (solo si usas PocketBase): clave `afk-astral-codex:sync` con `dirty`, `localUpdatedAt`, `lastSyncedAt` y `lastSyncedServerVersion`. La sesión la guarda el `authStore` del SDK en `pocketbase_auth`.
-- Se persiste la versión 1 del esquema con `schemaVersion`, `profile`, `heroes`, `pets` y `teams`.
+- Se persiste la versión 1 del esquema con `schemaVersion`, `profile`, `heroes`, `pets`, `teams` y `hunts`.
 
 Internamente los héroes siempre se indexan por `heroId` y las mascotas por `petId`; nunca por nombre visible.
 
@@ -167,9 +187,10 @@ El JSON exportado está pensado para leerse a mano, no para reimportarse a ciega
 - Las posiciones de equipo se exportan como `hero` (nombre visible).
 - `pets` es un objeto indexado por nombre de mascota, sin `petId`.
 - La mascota asignada a un equipo se exporta como `pet` (nombre).
+- Las partidas de caza (`hunts`) viajan tal cual y referencian equipos por `teamId`.
 - No aparece ningún ID de héroe ni de mascota en el JSON.
 
-Al importar se aceptan ambos formatos: primero se prueba el de copias antiguas indexado por ID y, si no encaja, el legible, que resuelve nombres a IDs y falla con un error si el nombre no existe. Las copias anteriores a las mascotas no traen `pets` ni `pet` en los equipos; ambas cosas son opcionales.
+Al importar se aceptan ambos formatos: primero se prueba el de copias antiguas indexado por ID y, si no encaja, el legible, que resuelve nombres a IDs y falla con un error si el nombre no existe. Las copias anteriores a las mascotas no traen `pets` ni `pet` en los equipos, y las anteriores a las cazas no traen `hunts`; en ambos casos se aplica un valor vacío.
 
 ### Añadir un campo persistido
 
