@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { ASCENSIONS, FACTIONS, GEAR_SLOTS, GEAR_TIERS, TEAM_MODES } from '@/types'
+import { ASCENSIONS, FACTIONS, GEAR_SLOTS, GEAR_TIERS, HUNT_MODES, TEAM_MODES } from '@/types'
 
 const factionSchema = z.enum(FACTIONS)
 const ascensionSchema = z.enum(ASCENSIONS)
@@ -129,12 +129,23 @@ export const teamSchema = z.object({
   updatedAt: z.string().min(1),
 })
 
+export const huntRunSchema = z.object({
+  id: z.string().min(1),
+  mode: z.enum(HUNT_MODES),
+  boss: z.string().min(1),
+  teamId: z.string().min(1).optional(),
+  damage: z.number().int().min(0),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  createdAt: z.string().min(1),
+})
+
 export const appDataSchema = z.object({
   schemaVersion: z.literal(1),
   profile: profileSchema,
   heroes: z.record(z.string(), heroProgressSchema),
   pets: z.record(z.string(), petProgressSchema).optional(),
   teams: z.array(teamSchema),
+  hunts: z.array(huntRunSchema).optional(),
 })
 
 export const legacyExportDataSchema = appDataSchema.extend({
@@ -173,6 +184,7 @@ export const exportDataSchema = z.object({
   heroes: z.record(z.string(), readableHeroProgressSchema),
   pets: z.record(z.string(), readablePetProgressSchema).optional(),
   teams: z.array(readableTeamSchema),
+  hunts: z.array(huntRunSchema).optional(),
   app: z.literal('afk-astral-codex'),
   game: z.literal('afk-arena-classic'),
   exportedAt: z.string().min(1),

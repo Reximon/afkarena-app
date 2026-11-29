@@ -76,6 +76,10 @@ export const TEAM_MODES = [
 
 export type TeamMode = (typeof TEAM_MODES)[number]
 
+export const HUNT_MODES = ['guildHunt', 'cursedRealm'] as const
+
+export type HuntMode = (typeof HUNT_MODES)[number]
+
 export const PET_TIERS = ['rare', 'elite', 'fabled'] as const
 
 export type PetTier = (typeof PET_TIERS)[number]
@@ -240,10 +244,21 @@ export interface Team {
   updatedAt: string
 }
 
+export interface HuntRun {
+  id: string
+  mode: HuntMode
+  boss: string
+  teamId?: string
+  damage: number
+  date: string
+  createdAt: string
+}
+
 export interface AppData {
   schemaVersion: 1
   profile: Profile
   heroes: Record<string, HeroProgress>
   pets: Record<string, PetProgress>
   teams: Team[]
+  hunts: HuntRun[]
 }

@@ -1,11 +1,4 @@
-import type {
-  AppData,
-  ElderTreeProgress,
-  HeroProgress,
-  PetProgress,
-  Team,
-  TeamSlot,
-} from '@/types'
+import type { AppData, ElderTreeProgress, HeroProgress, PetProgress, Team, TeamSlot } from '@/types'
 import { createId } from '@/lib/id'
 
 export function createTeamSlots(): TeamSlot[] {
@@ -92,5 +85,6 @@ export function createEmptyAppData(): AppData {
     heroes: {},
     pets: {},
     teams: [],
+    hunts: [],
   }
 }

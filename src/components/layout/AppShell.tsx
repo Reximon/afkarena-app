@@ -18,6 +18,7 @@ const navItems = [
   { to: '/roster', labelKey: 'nav.roster', end: false },
   { to: '/tier-list', labelKey: 'nav.tierList', end: false },
   { to: '/teams', labelKey: 'nav.teams', end: false },
+  { to: '/hunts', labelKey: 'nav.hunts', end: false },
   { to: '/pets', labelKey: 'nav.pets', end: false },
   { to: '/elder-tree', labelKey: 'nav.elderTree', end: false },
   { to: '/equipment', labelKey: 'nav.equipment', end: false },
@@ -29,6 +30,7 @@ type PageTitleKey =
   | 'nav.roster'
   | 'nav.tierList'
   | 'nav.teams'
+  | 'nav.hunts'
   | 'nav.pets'
   | 'nav.elderTree'
   | 'nav.equipment'
@@ -39,6 +41,7 @@ const pageTitleKeys: Record<string, PageTitleKey> = {
   '/roster': 'nav.roster',
   '/tier-list': 'nav.tierList',
   '/teams': 'nav.teams',
+  '/hunts': 'nav.hunts',
   '/pets': 'nav.pets',
   '/elder-tree': 'nav.elderTree',
   '/equipment': 'nav.equipment',

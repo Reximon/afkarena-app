@@ -38,6 +38,7 @@ export function createExportData(data: AppData): ExportData {
       ),
       ...(petId ? { pet: getPetName(petId) } : {}),
     })),
+    hunts: data.hunts,
     app: APP_ID,
     game: GAME_ID,
     exportedAt: new Date().toISOString(),
@@ -77,6 +78,7 @@ export function parseImport(raw: string): AppData {
       heroes: legacy.data.heroes,
       pets: legacy.data.pets ?? {},
       teams: legacy.data.teams,
+      hunts: legacy.data.hunts ?? [],
     }
   }
 
@@ -111,5 +113,6 @@ export function parseImport(raw: string): AppData {
       ),
       ...(pet ? { petId: resolvePetId(pet) } : {}),
     })),
+    hunts: parsed.hunts ?? [],
   }
 }

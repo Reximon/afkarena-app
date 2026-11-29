@@ -14,6 +14,9 @@ const TierListPage = lazy(() =>
 const TeamsPage = lazy(() =>
   import('@/pages/TeamsPage').then((module) => ({ default: module.TeamsPage })),
 )
+const HuntsPage = lazy(() =>
+  import('@/pages/HuntsPage').then((module) => ({ default: module.HuntsPage })),
+)
 const PetsPage = lazy(() =>
   import('@/pages/PetsPage').then((module) => ({ default: module.PetsPage })),
 )
@@ -36,6 +39,7 @@ export default function App() {
           <Route path="roster" element={<RosterPage />} />
           <Route path="tier-list" element={<TierListPage />} />
           <Route path="teams" element={<TeamsPage />} />
+          <Route path="hunts" element={<HuntsPage />} />
           <Route path="pets" element={<PetsPage />} />
           <Route path="beasts" element={<Navigate to="/pets" replace />} />
           <Route path="elder-tree" element={<ElderTreePage />} />

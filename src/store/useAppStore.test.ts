@@ -115,6 +115,27 @@ describe('useAppStore', () => {
     expect(hero.priority).toBe(false)
   })
 
+  it('logs hunt runs and clears their team link when the team is deleted', () => {
+    const teamId = useAppStore.getState().createTeam({ name: 'Boss squad' })
+    useAppStore.getState().addHuntRun({
+      mode: 'guildHunt',
+      boss: 'Wrizz',
+      teamId,
+      damage: 1200,
+      date: '2026-11-20',
+    })
+
+    const [run] = useAppStore.getState().hunts
+    expect(run).toMatchObject({ mode: 'guildHunt', boss: 'Wrizz', teamId, damage: 1200 })
+    expect(run.id).toBeTruthy()
+
+    useAppStore.getState().removeTeam(teamId)
+    expect(useAppStore.getState().hunts[0].teamId).toBeUndefined()
+
+    useAppStore.getState().removeHuntRun(run.id)
+    expect(useAppStore.getState().hunts).toEqual([])
+  })
+
   it('stores and clamps elder tree levels', () => {
     useAppStore.getState().setElderTreeTrunk(80)
     useAppStore.getState().setElderTreeBranch('Ranger', 60)

@@ -5,6 +5,7 @@ import type {
   CollectionProgress,
   HeroClass,
   HeroProgress,
+  HuntRun,
   PetProgress,
   Profile,
   Team,
@@ -47,6 +48,8 @@ interface AppState extends AppData {
   duplicateTeam: (teamId: string) => string | null
   removeTeam: (teamId: string) => void
   reorderTeams: (activeId: string, overId: string) => void
+  addHuntRun: (run: Omit<HuntRun, 'id' | 'createdAt'>) => void
+  removeHuntRun: (runId: string) => void
   importData: (data: AppData) => void
   reset: () => void
 }
@@ -334,6 +337,9 @@ export const useAppStore = create<AppState>()(
       removeTeam: (teamId) => {
         set((state) => ({
           teams: state.teams.filter((team) => team.id !== teamId),
+          hunts: state.hunts.map((run) =>
+            run.teamId === teamId ? { ...run, teamId: undefined } : run,
+          ),
         }))
       },
 
@@ -346,6 +352,19 @@ export const useAppStore = create<AppState>()(
         })
       },
 
+      addHuntRun: (run) => {
+        set((state) => ({
+          hunts: [
+            ...state.hunts,
+            { ...run, id: createId('hunt'), createdAt: new Date().toISOString() },
+          ],
+        }))
+      },
+
+      removeHuntRun: (runId) => {
+        set((state) => ({ hunts: state.hunts.filter((run) => run.id !== runId) }))
+      },
+
       importData: (data) => {
         set({
           schemaVersion: data.schemaVersion,
@@ -353,6 +372,7 @@ export const useAppStore = create<AppState>()(
           heroes: normalizeLinkedAscensions(data.heroes),
           pets: data.pets,
           teams: data.teams,
+          hunts: data.hunts,
         })
       },
 
@@ -374,6 +394,7 @@ export const useAppStore = create<AppState>()(
             elderTree: data.profile?.elderTree ?? current.profile.elderTree,
           },
           heroes: data.heroes ? normalizeLinkedAscensions(data.heroes) : current.heroes,
+          hunts: data.hunts ?? current.hunts,
         }
       },
       partialize: (state) => ({
@@ -382,6 +403,7 @@ export const useAppStore = create<AppState>()(
         heroes: state.heroes,
         pets: state.pets,
         teams: state.teams,
+        hunts: state.hunts,
       }),
     },
   ),

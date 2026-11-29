@@ -10,6 +10,18 @@ import { createExportData, parseImport, serializeExport } from './importExport'
 
 function createSampleData(): AppData {
   const data = createEmptyAppData()
+  const team = createEmptyTeam({
+    name: 'Campaign',
+    petId: '6004',
+    pinned: true,
+    slots: [
+      { position: 1, row: 'front', heroId: '9' },
+      { position: 2, row: 'front' },
+      { position: 3, row: 'back' },
+      { position: 4, row: 'back' },
+      { position: 5, row: 'back' },
+    ],
+  })
 
   return {
     ...data,
@@ -58,19 +70,17 @@ function createSampleData(): AppData {
         training: 2,
       }),
     },
-    teams: [
-      createEmptyTeam({
-        name: 'Campaign',
-        petId: '6004',
-        pinned: true,
-        slots: [
-          { position: 1, row: 'front', heroId: '9' },
-          { position: 2, row: 'front' },
-          { position: 3, row: 'back' },
-          { position: 4, row: 'back' },
-          { position: 5, row: 'back' },
-        ],
-      }),
+    teams: [team],
+    hunts: [
+      {
+        id: 'hunt-1',
+        mode: 'guildHunt',
+        boss: 'Wrizz',
+        teamId: team.id,
+        damage: 1_234_567_890,
+        date: '2026-11-20',
+        createdAt: '2026-11-20T10:00:00.000Z',
+      },
     ],
   }
 }
@@ -234,6 +244,26 @@ describe('import/export', () => {
 
     expect(parsed.heroes['9'].priority).toBeUndefined()
     expect(parsed.heroes['98'].priority).toBeUndefined()
+  })
+
+  it('accepts legacy backups without hunt runs', () => {
+    const data = createSampleData()
+    const legacy = {
+      ...data,
+      app: 'afk-astral-codex',
+      game: 'afk-arena-classic',
+      exportedAt: new Date().toISOString(),
+    }
+    delete (legacy as { hunts?: unknown }).hunts
+
+    expect(parseImport(JSON.stringify(legacy)).hunts).toEqual([])
+  })
+
+  it('accepts readable exports without hunt runs', () => {
+    const raw = JSON.parse(serializeExport(createSampleData()))
+    delete raw.hunts
+
+    expect(parseImport(JSON.stringify(raw)).hunts).toEqual([])
   })
 
   it('accepts legacy backups without elder tree progress', () => {
