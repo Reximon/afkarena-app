@@ -8,6 +8,8 @@ React 19 (strict TypeScript, `verbatimModuleSyntax`), Vite 8, Tailwind CSS v4, Z
 
 Routing uses `HashRouter`. Path alias `@/` maps to `src/`.
 
+Production builds are installable PWAs: `vite-plugin-pwa` emits the manifest, service worker and precache (including the WebP art) with `registerType: 'autoUpdate'`; icons live in `public/` (`pwa-192x192.png`, `pwa-512x512.png`, `maskable-icon-512x512.png`, `apple-touch-icon-180x180.png`). The dev server registers no service worker.
+
 ## Commands
 
 | Command                 | Purpose                                          |
