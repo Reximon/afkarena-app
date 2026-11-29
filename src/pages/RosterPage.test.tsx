@@ -39,6 +39,40 @@ describe('RosterPage sorting', () => {
     await user.selectOptions(select, 'ascension-asc')
     expect(viewOrder()).toEqual(['View Ainz Ooal Gown', 'View Alaro', 'View Adrian & Elyse'])
   })
+
+  it('orders heroes by optimization score in both directions', async () => {
+    const user = userEvent.setup()
+    useAppStore.getState().addHero(
+      createDefaultHeroProgress('131', {
+        ascension: 'ascended5',
+        signatureItem: 40,
+        furniture: 36,
+        engraving: 80,
+      }),
+    )
+    useAppStore
+      .getState()
+      .addHero(createDefaultHeroProgress('182', { ascension: 'ascended', signatureItem: 20 }))
+    useAppStore.getState().addHero(createDefaultHeroProgress('98'))
+
+    render(
+      <MemoryRouter>
+        <RosterPage />
+      </MemoryRouter>,
+    )
+
+    const viewOrder = () =>
+      screen
+        .getAllByRole('button', { name: /^View / })
+        .map((button) => button.getAttribute('aria-label'))
+
+    const select = screen.getByRole('combobox', { name: 'Sort by' })
+    await user.selectOptions(select, 'optimization-desc')
+    expect(viewOrder()).toEqual(['View Alaro', 'View Adrian & Elyse', 'View Ainz Ooal Gown'])
+
+    await user.selectOptions(select, 'optimization-asc')
+    expect(viewOrder()).toEqual(['View Ainz Ooal Gown', 'View Adrian & Elyse', 'View Alaro'])
+  })
 })
 
 describe('RosterPage faction filter', () => {

@@ -15,6 +15,7 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { Input, Select } from '@/components/ui/Input'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { getHeroCatalogEntry } from '@/features/heroes/heroCatalog'
+import { getHeroOptimization } from '@/features/heroes/heroOptimization'
 import { cn } from '@/lib/cn'
 import { useAppStore } from '@/store/useAppStore'
 import {
@@ -32,7 +33,8 @@ type FactionFilter = Faction | 'all'
 type ClassFilter = HeroClass | 'all'
 type AscensionFilter = Ascension | 'all'
 type RoleFilter = HeroRole | 'all'
-type SortOption = 'name' | 'ascension-desc' | 'ascension-asc'
+type SortOption =
+  'name' | 'ascension-desc' | 'ascension-asc' | 'optimization-desc' | 'optimization-asc'
 
 export function RosterPage() {
   const { t } = useTranslation()
@@ -83,10 +85,21 @@ export function RosterPage() {
 
     if (sort === 'name') return filtered
 
+    const byName = (a: (typeof filtered)[number], b: (typeof filtered)[number]) =>
+      a.entry.displayName.localeCompare(b.entry.displayName)
+
+    if (sort === 'optimization-desc' || sort === 'optimization-asc') {
+      const direction = sort === 'optimization-desc' ? -1 : 1
+      return [...filtered].sort((a, b) => {
+        const diff = getHeroOptimization(a.hero).score - getHeroOptimization(b.hero).score
+        return diff !== 0 ? diff * direction : byName(a, b)
+      })
+    }
+
     const direction = sort === 'ascension-desc' ? -1 : 1
     return [...filtered].sort((a, b) => {
       const rank = ASCENSIONS.indexOf(a.hero.ascension) - ASCENSIONS.indexOf(b.hero.ascension)
-      return rank !== 0 ? rank * direction : a.entry.displayName.localeCompare(b.entry.displayName)
+      return rank !== 0 ? rank * direction : byName(a, b)
     })
   }, [ascension, faction, heroClass, onlyTargets, ownedHeroes, role, search, sort])
 
@@ -230,6 +243,8 @@ export function RosterPage() {
             <option value="name">{t('roster.sortName')}</option>
             <option value="ascension-desc">{t('roster.sortAscensionDesc')}</option>
             <option value="ascension-asc">{t('roster.sortAscensionAsc')}</option>
+            <option value="optimization-desc">{t('roster.sortOptimizationDesc')}</option>
+            <option value="optimization-asc">{t('roster.sortOptimizationAsc')}</option>
           </Select>
         </div>
       </div>

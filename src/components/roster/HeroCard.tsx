@@ -2,12 +2,14 @@ import { useTranslation } from 'react-i18next'
 import { Pencil, Target, Trash2 } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { FramedHeroIcon } from '@/components/heroes/FramedHeroIcon'
+import { OptimizationBadge } from '@/components/heroes/OptimizationBadge'
 import {
   getFactionColor,
   getHeroCatalogEntry,
   getHeroClassKey,
 } from '@/features/heroes/heroCatalog'
 import { getHeroLevel } from '@/features/heroes/heroLevel'
+import { getHeroOptimization } from '@/features/heroes/heroOptimization'
 import type { HeroCatalogEntry, HeroProgress } from '@/types'
 import { cn } from '@/lib/cn'
 import { hasFoilEffect } from '@/lib/framedIcon'
@@ -34,6 +36,7 @@ export function HeroCard({
 }: HeroCardProps) {
   const { t } = useTranslation()
   const linkedEntry = hero.linkedHeroId ? getHeroCatalogEntry(hero.linkedHeroId) : undefined
+  const optimization = getHeroOptimization(hero)
   const hasFoil = hasFoilEffect(hero)
   const onFoilPointerMove = usePointerFoil()
 
@@ -146,6 +149,7 @@ export function HeroCard({
           {hero.signatureItem > 0 ? <Badge variant="cyan">SI {hero.signatureItem}</Badge> : null}
           {hero.furniture > 0 ? <Badge variant="rose">F {hero.furniture}</Badge> : null}
           {hero.engraving > 0 ? <Badge variant="muted">E {hero.engraving}</Badge> : null}
+          <OptimizationBadge optimization={optimization} />
         </div>
       </div>
     </article>

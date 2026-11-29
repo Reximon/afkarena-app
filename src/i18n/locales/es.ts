@@ -120,6 +120,8 @@ export const es: TranslationSchema = {
     sortName: 'Nombre (A–Z)',
     sortAscensionDesc: 'Ascensión (mayor a menor)',
     sortAscensionAsc: 'Ascensión (menor a mayor)',
+    sortOptimizationDesc: 'Optimización (mayor a menor)',
+    sortOptimizationAsc: 'Optimización (menor a mayor)',
     emptyTitle: 'Todavía no hay héroes',
     emptyBody: 'Añade un héroe del catálogo de AFK Arena Classic para empezar.',
     catalogPreview: 'Vista previa del catálogo',

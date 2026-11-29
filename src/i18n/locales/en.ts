@@ -118,6 +118,8 @@ export const en = {
     sortName: 'Name (A–Z)',
     sortAscensionDesc: 'Ascension (high to low)',
     sortAscensionAsc: 'Ascension (low to high)',
+    sortOptimizationDesc: 'Optimization (high to low)',
+    sortOptimizationAsc: 'Optimization (low to high)',
     emptyTitle: 'No heroes yet',
     emptyBody: 'Add a hero from the AFK Arena Classic catalog to begin.',
     catalogPreview: 'Catalog preview',
