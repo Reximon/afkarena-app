@@ -168,6 +168,30 @@ describe('HeroDetailScreen', () => {
     expect(screen.getByRole('button', { name: 'Increase Ascension' })).toBeDisabled()
   })
 
+  it('shows the remaining ascension copies', () => {
+    useAppStore.getState().addHero(createDefaultHeroProgress('182', { ascension: 'elite+' }))
+
+    render(<HeroDetailScreen heroId="182" onClose={vi.fn()} />)
+
+    const panel = screen.getByRole('region', { name: 'Ascension copies' })
+    expect(within(panel).getByText('6')).toBeInTheDocument()
+    expect(within(panel).getByText('16')).toBeInTheDocument()
+    expect(
+      within(panel).getByText('Plus 2 Elite+ and 2 Legendary+ fodder of the same faction.'),
+    ).toBeInTheDocument()
+  })
+
+  it('routes Dimensionals to Soul Fusion instead of copies', () => {
+    useAppStore.getState().addHero(createDefaultHeroProgress('98'))
+
+    render(<HeroDetailScreen heroId="98" onClose={vi.fn()} />)
+
+    const panel = screen.getByRole('region', { name: 'Ascension copies' })
+    expect(
+      within(panel).getByText('Dimensional heroes ascend through Soul Fusion with a linked hero.'),
+    ).toBeInTheDocument()
+  })
+
   it('keeps showing a stored linked hero that is no longer owned', () => {
     useAppStore.getState().addHero(createDefaultHeroProgress('98', { linkedHeroId: '220' }))
 

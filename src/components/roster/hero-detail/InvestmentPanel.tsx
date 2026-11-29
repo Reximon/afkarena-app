@@ -1,7 +1,8 @@
 import { useMemo } from 'react'
-import { Gem, Minus, Plus, Target } from 'lucide-react'
+import { Gem, Minus, Plus, ScrollText, Target } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Field, Input, Select } from '@/components/ui/Input'
+import { getAscensionCopyPlan } from '@/features/heroes/ascensionCost'
 import { getHeroLevel } from '@/features/heroes/heroLevel'
 import { getLinkableHeroGroups, heroCatalog } from '@/features/heroes/heroCatalog'
 import { cn } from '@/lib/cn'
@@ -44,6 +45,9 @@ export function InvestmentPanel({
 
   const level = getHeroLevel(progress, crystalLevel)
   const levelLocked = progress.inCrystal
+  const copyPlan = getAscensionCopyPlan(entry, progress.ascension)
+  const copyUnit =
+    copyPlan.path === 'legendary' ? t('hero.copiesLegendaryUnit') : t('hero.copiesUnit')
 
   function stepLevel(delta: number) {
     commit({ level: Math.min(1000, Math.max(1, level + delta)) })
@@ -112,6 +116,43 @@ export function InvestmentPanel({
           onChange={(engraving) => commit({ engraving })}
         />
       </div>
+
+      <section
+        aria-label={t('hero.copies')}
+        className="rounded-xl border border-gild/15 bg-abyss/40 px-3 py-2.5 shadow-[inset_0_2px_8px_rgba(0,0,0,0.35)]"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <p className="flex items-center gap-1.5 font-mono text-[10px] tracking-[0.16em] text-muted uppercase">
+            <ScrollText size={12} className="text-gild" aria-hidden="true" />
+            {t('hero.copies')}
+          </p>
+          {copyPlan.path !== 'dimensional' ? (
+            <span className="font-mono text-[10px] text-muted">{copyUnit}</span>
+          ) : null}
+        </div>
+
+        {copyPlan.path === 'dimensional' ? (
+          <p className="mt-1.5 text-[10px] leading-snug text-muted">{t('hero.copiesSoulFusion')}</p>
+        ) : (
+          <>
+            <div className="mt-1.5 grid grid-cols-2 gap-2">
+              <div className="flex items-baseline gap-1.5">
+                <span className="stat-value text-xl text-parch">{copyPlan.toAscended}</span>
+                <span className="text-[10px] text-muted">{t('hero.copiesToAscended')}</span>
+              </div>
+              <div className="flex items-baseline gap-1.5">
+                <span className="stat-value text-xl text-parch">{copyPlan.toFiveStar}</span>
+                <span className="text-[10px] text-muted">{t('hero.copiesToFiveStar')}</span>
+              </div>
+            </div>
+            {copyPlan.path === 'faction' ? (
+              <p className="mt-1 text-[10px] leading-snug text-muted">
+                {t('hero.copiesFodderHint')}
+              </p>
+            ) : null}
+          </>
+        )}
+      </section>
 
       <div className="grid gap-2 sm:grid-cols-2">
         <button
