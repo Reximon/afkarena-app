@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
+import { OptimizationAverageBadge } from '@/components/heroes/OptimizationAverageBadge'
 import { HeroDetailDialog } from '@/components/roster/HeroDetailDialog'
 import { TierHeroTile } from '@/components/tierlist/TierHeroTile'
 import { Badge } from '@/components/ui/Badge'
@@ -66,7 +67,10 @@ export function TopTierPanel() {
           {t('dashboard.topTierOwned', { owned: stats.owned, total: topHeroes.length })}
         </Badge>
         {stats.average ? (
-          <Badge variant="cyan">{t('dashboard.topTierAverage', { grade: stats.average })}</Badge>
+          <OptimizationAverageBadge
+            label={t('dashboard.topTierAverage', { grade: stats.average })}
+            description={t('dashboard.topTierAverageHint')}
+          />
         ) : null}
       </div>
 

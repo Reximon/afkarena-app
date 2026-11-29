@@ -69,6 +69,15 @@ describe('TierListPage', () => {
     expect(within(panel).getByText('+17')).toBeInTheDocument()
   })
 
+  it('explains the average optimization badge', () => {
+    addMaxedEnvydiel()
+    renderPage()
+
+    expect(
+      screen.getByTitle('Average optimization grade of the heroes you own in this ranking.'),
+    ).toHaveTextContent('Avg S+')
+  })
+
   it('filters the ranking down to owned heroes', async () => {
     const user = userEvent.setup()
     addMaxedEnvydiel()

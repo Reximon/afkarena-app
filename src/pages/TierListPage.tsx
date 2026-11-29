@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { ExternalLink, Filter, TriangleAlert, Users } from 'lucide-react'
 import { HeroDetailDialog } from '@/components/roster/HeroDetailDialog'
+import { OptimizationAverageBadge } from '@/components/heroes/OptimizationAverageBadge'
 import { MetaCoveragePanel } from '@/components/tierlist/MetaCoveragePanel'
 import { TierHeroTile } from '@/components/tierlist/TierHeroTile'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -162,7 +163,10 @@ export function TierListPage() {
           {t('tierList.ownedCount', { owned: stats.owned, total: stats.total })}
         </Badge>
         {stats.average ? (
-          <Badge variant="cyan">{t('tierList.averageGrade', { grade: stats.average })}</Badge>
+          <OptimizationAverageBadge
+            label={t('tierList.averageGrade', { grade: stats.average })}
+            description={t('tierList.averageHint')}
+          />
         ) : null}
         <Button
           variant={ownedOnly ? 'secondary' : 'ghost'}
