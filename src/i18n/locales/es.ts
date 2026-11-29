@@ -163,6 +163,11 @@ export const es: TranslationSchema = {
     emptyOwnedBody: 'Todavía no posees ningún héroe de este ranking.',
     emptyRoster: 'Añade tus héroes para ver tu grado de optimización junto a cada ranking.',
     emptyRosterAction: 'Añadir héroes',
+    metaTitle: 'Cobertura del meta',
+    metaTierHint: 'Tiers SS, S+ y S',
+    metaCoverage: '{{owned}} de {{total}} héroes top',
+    metaMissing: 'Te faltan',
+    metaComplete: 'Tienes todos los héroes top de este modo.',
   },
   teams: {
     title: 'Equipos',

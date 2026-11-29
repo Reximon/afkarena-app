@@ -53,7 +53,20 @@ describe('TierListPage', () => {
     const tile = screen.getByRole('button', { name: 'View Awakened Envydiel' })
     expect(within(tile).getByTitle('Optimization 100%')).toHaveTextContent('S+')
 
-    expect(screen.getByText('Liberta')).toBeInTheDocument()
+    const ranking = screen.getByRole('tabpanel', { name: 'Overall' })
+    expect(within(ranking).getByText('Liberta')).toBeInTheDocument()
+  })
+
+  it('reports top-tier meta coverage and the heroes still missing', () => {
+    addMaxedEnvydiel()
+    renderPage()
+
+    const panel = screen.getByRole('region', { name: 'Meta coverage' })
+    expect(within(panel).getByText('1 of 26 top-tier heroes')).toBeInTheDocument()
+    expect(within(panel).getByText('S+ 1/15')).toBeInTheDocument()
+    expect(within(panel).getByText('S 0/11')).toBeInTheDocument()
+    expect(within(panel).queryByText('Awakened Envydiel')).not.toBeInTheDocument()
+    expect(within(panel).getByText('+17')).toBeInTheDocument()
   })
 
   it('filters the ranking down to owned heroes', async () => {
@@ -64,7 +77,10 @@ describe('TierListPage', () => {
     await user.click(screen.getByRole('button', { name: 'Owned only' }))
 
     expect(screen.getByRole('button', { name: 'View Awakened Envydiel' })).toBeInTheDocument()
-    expect(screen.queryByText('Liberta')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'View Liberta' })).not.toBeInTheDocument()
+    expect(
+      within(screen.getByRole('tabpanel', { name: 'Overall' })).queryByText('Liberta'),
+    ).not.toBeInTheDocument()
   })
 
   it('switches between game modes', async () => {

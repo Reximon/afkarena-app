@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { ExternalLink, Filter, TriangleAlert, Users } from 'lucide-react'
 import { HeroDetailDialog } from '@/components/roster/HeroDetailDialog'
+import { MetaCoveragePanel } from '@/components/tierlist/MetaCoveragePanel'
 import { TierHeroTile } from '@/components/tierlist/TierHeroTile'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Badge } from '@/components/ui/Badge'
@@ -173,6 +174,8 @@ export function TierListPage() {
           {t('tierList.ownedOnly')}
         </Button>
       </div>
+
+      {rosterCount > 0 ? <MetaCoveragePanel mode={mode} heroes={heroes} /> : null}
 
       {rosterCount === 0 ? (
         <div className="codex-panel-soft flex flex-wrap items-center gap-3 p-4">

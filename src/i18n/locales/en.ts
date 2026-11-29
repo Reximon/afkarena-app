@@ -162,6 +162,11 @@ export const en = {
     emptyOwnedBody: 'You do not own any hero in this ranking yet.',
     emptyRoster: 'Add your heroes to see your optimization grade next to each ranking.',
     emptyRosterAction: 'Add heroes',
+    metaTitle: 'Meta coverage',
+    metaTierHint: 'SS, S+ and S tiers',
+    metaCoverage: '{{owned}} of {{total}} top-tier heroes',
+    metaMissing: 'Missing',
+    metaComplete: 'You own every top-tier hero for this mode.',
   },
   teams: {
     title: 'Teams',
