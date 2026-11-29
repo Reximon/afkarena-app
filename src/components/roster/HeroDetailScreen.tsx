@@ -39,6 +39,7 @@ import { GearPickerDrawer } from './hero-detail/GearPickerDrawer'
 import { GearSlot as GearSlotTile } from './hero-detail/GearSlot'
 import { HeroPortraitStage } from './hero-detail/HeroPortraitStage'
 import { InvestmentPanel } from './hero-detail/InvestmentPanel'
+import { GoalsPanel } from './hero-detail/GoalsPanel'
 import { NotesField } from './hero-detail/NotesField'
 
 type ScreenDrawer = 'artifact' | 'collection'
@@ -343,6 +344,7 @@ export function HeroDetailScreen({ heroId, onClose }: HeroDetailScreenProps) {
               crystalLevel={crystalLevel}
               commit={commit}
             />
+            <GoalsPanel progress={progress} commit={commit} />
             <NotesField value={progress.notes ?? ''} onChange={(notes) => commit({ notes })} />
           </div>
         </div>

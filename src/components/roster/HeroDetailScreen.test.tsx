@@ -38,6 +38,30 @@ describe('HeroDetailScreen', () => {
     expect(useAppStore.getState().heroes['182'].gear.weapon?.tier).toBe('mythic')
   })
 
+  it('stores investment goals and clears them with None', async () => {
+    const user = userEvent.setup()
+    useAppStore.getState().addHero(
+      createDefaultHeroProgress('182', {
+        ascension: 'elite',
+        signatureItem: 10,
+        furniture: 3,
+      }),
+    )
+
+    render(<HeroDetailScreen heroId="182" onClose={vi.fn()} />)
+
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Target ascension' }), 'ascended')
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Target signature item' }), '30')
+
+    expect(useAppStore.getState().heroes['182'].goals).toEqual({
+      ascension: 'ascended',
+      signatureItem: 30,
+    })
+
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Target signature item' }), '')
+    expect(useAppStore.getState().heroes['182'].goals).toEqual({ ascension: 'ascended' })
+  })
+
   it('uses the Resonating Crystal level for crystal heroes', async () => {
     const user = userEvent.setup()
     useAppStore.getState().setProfile({ crystalLevel: 350 })

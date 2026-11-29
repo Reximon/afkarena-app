@@ -32,6 +32,12 @@ function createSampleData(): AppData {
         signatureItem: 30,
         furniture: 9,
         engraving: 60,
+        goals: {
+          ascension: 'ascended5',
+          signatureItem: 40,
+          furniture: 36,
+          engraving: 80,
+        },
         collection: {
           collectionId: 'temporal-cover',
           level: 7,

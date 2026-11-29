@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Plus, Swords } from 'lucide-react'
 import { InvestmentMilestones } from '@/components/dashboard/InvestmentMilestones'
+import { GoalsPanel } from '@/components/dashboard/GoalsPanel'
 import { PetsOverview } from '@/components/dashboard/PetsOverview'
 import { RosterComposition } from '@/components/dashboard/RosterComposition'
 import { TargetHeroesPanel } from '@/components/dashboard/TargetHeroesPanel'
@@ -42,6 +43,8 @@ export function DashboardPage() {
       />
 
       <TargetHeroesPanel />
+
+      <GoalsPanel />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <TopTierPanel />

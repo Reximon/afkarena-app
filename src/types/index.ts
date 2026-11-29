@@ -184,6 +184,13 @@ export interface CollectionProgress {
   mythicStats: CollectionMythicStats
 }
 
+export interface HeroGoals {
+  ascension?: Ascension
+  signatureItem?: number
+  furniture?: 0 | 3 | 9 | 36
+  engraving?: 0 | 30 | 60 | 80
+}
+
 export interface HeroProgress {
   heroId: string
   ascension: Ascension
@@ -197,6 +204,7 @@ export interface HeroProgress {
   artifact?: string
   linkedHeroId?: string
   collection?: CollectionProgress
+  goals?: HeroGoals
   notes?: string
   updatedAt: string
 }

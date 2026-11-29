@@ -56,6 +56,13 @@ export const collectionSchema = z.object({
   mythicStats: mythicStatsSchema,
 })
 
+const heroGoalsSchema = z.object({
+  ascension: ascensionSchema.optional(),
+  signatureItem: z.number().int().min(0).max(40).optional(),
+  furniture: z.union([z.literal(0), z.literal(3), z.literal(9), z.literal(36)]).optional(),
+  engraving: z.union([z.literal(0), z.literal(30), z.literal(60), z.literal(80)]).optional(),
+})
+
 export const heroProgressSchema = z.object({
   heroId: z.string().min(1),
   ascension: ascensionSchema,
@@ -69,6 +76,7 @@ export const heroProgressSchema = z.object({
   artifact: z.string().optional(),
   linkedHeroId: z.string().optional(),
   collection: collectionSchema.optional(),
+  goals: heroGoalsSchema.optional(),
   notes: z.string().optional(),
   updatedAt: z.string().min(1),
 })
