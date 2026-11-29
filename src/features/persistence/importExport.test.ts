@@ -44,6 +44,7 @@ function createSampleData(): AppData {
         signatureItem: 30,
         furniture: 9,
         engraving: 60,
+        skins: [901, 903],
         goals: {
           ascension: 'ascended5',
           signatureItem: 40,
@@ -233,6 +234,13 @@ describe('import/export', () => {
       skillLevel: 0,
       mythicStats: 2,
     })
+  })
+
+  it('accepts legacy heroes without owned skins', () => {
+    const raw = JSON.parse(serializeExport(createSampleData()))
+    delete raw.heroes.Brutus.skins
+
+    expect(parseImport(JSON.stringify(raw)).heroes['9'].skins).toBeUndefined()
   })
 
   it('accepts legacy heroes without the target flag', () => {

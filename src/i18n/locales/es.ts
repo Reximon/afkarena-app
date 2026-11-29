@@ -424,6 +424,7 @@ export const es: TranslationSchema = {
     goalSignatureItem: 'Signature Item objetivo',
     goalFurniture: 'Furniture objetivo',
     goalEngraving: 'Engraving objetivo',
+    skinsHint: 'Marca las skins que posees de este héroe.',
     gear: 'Gear',
     artifact: 'Artifact',
     linkedHero: 'Héroe vinculado',

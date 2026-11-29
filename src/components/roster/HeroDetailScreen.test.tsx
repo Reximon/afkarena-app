@@ -62,6 +62,33 @@ describe('HeroDetailScreen', () => {
     expect(useAppStore.getState().heroes['182'].goals).toEqual({ ascension: 'ascended' })
   })
 
+  it('marks the skins owned for the hero and clears the list', async () => {
+    const user = userEvent.setup()
+    useAppStore.getState().addHero(createDefaultHeroProgress('9'))
+
+    render(<HeroDetailScreen heroId="9" onClose={vi.fn()} />)
+
+    await user.click(screen.getByRole('button', { name: 'Lone Guardian' }))
+    expect(useAppStore.getState().heroes['9'].skins).toEqual([901])
+
+    const blazefury = screen.getByRole('button', { name: 'Blazefury' })
+    await user.click(blazefury)
+    expect(useAppStore.getState().heroes['9'].skins).toEqual([901, 902])
+    expect(blazefury).toHaveAttribute('aria-pressed', 'true')
+
+    await user.click(blazefury)
+    await user.click(screen.getByRole('button', { name: 'Lone Guardian' }))
+    expect(useAppStore.getState().heroes['9'].skins).toBeUndefined()
+  })
+
+  it('hides the skins panel for heroes without skins', () => {
+    useAppStore.getState().addHero(createDefaultHeroProgress('182'))
+
+    render(<HeroDetailScreen heroId="182" onClose={vi.fn()} />)
+
+    expect(screen.queryByText('Skins')).not.toBeInTheDocument()
+  })
+
   it('uses the Resonating Crystal level for crystal heroes', async () => {
     const user = userEvent.setup()
     useAppStore.getState().setProfile({ crystalLevel: 350 })

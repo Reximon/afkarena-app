@@ -77,6 +77,7 @@ export const heroProgressSchema = z.object({
   linkedHeroId: z.string().optional(),
   collection: collectionSchema.optional(),
   goals: heroGoalsSchema.optional(),
+  skins: z.array(z.number().int()).optional(),
   notes: z.string().optional(),
   updatedAt: z.string().min(1),
 })

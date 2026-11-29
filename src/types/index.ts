@@ -209,6 +209,7 @@ export interface HeroProgress {
   linkedHeroId?: string
   collection?: CollectionProgress
   goals?: HeroGoals
+  skins?: number[]
   notes?: string
   updatedAt: string
 }

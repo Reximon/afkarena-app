@@ -41,6 +41,7 @@ import { HeroPortraitStage } from './hero-detail/HeroPortraitStage'
 import { InvestmentPanel } from './hero-detail/InvestmentPanel'
 import { GoalsPanel } from './hero-detail/GoalsPanel'
 import { NotesField } from './hero-detail/NotesField'
+import { SkinsPanel } from './hero-detail/SkinsPanel'
 
 type ScreenDrawer = 'artifact' | 'collection'
 
@@ -345,6 +346,7 @@ export function HeroDetailScreen({ heroId, onClose }: HeroDetailScreenProps) {
               commit={commit}
             />
             <GoalsPanel progress={progress} commit={commit} />
+            <SkinsPanel entry={entry} progress={progress} commit={commit} />
             <NotesField value={progress.notes ?? ''} onChange={(notes) => commit({ notes })} />
           </div>
         </div>

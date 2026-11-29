@@ -422,6 +422,7 @@ export const en = {
     goalSignatureItem: 'Target signature item',
     goalFurniture: 'Target furniture',
     goalEngraving: 'Target engraving',
+    skinsHint: 'Mark the skins you own for this hero.',
     gear: 'Gear',
     artifact: 'Artifact',
     linkedHero: 'Linked hero',
